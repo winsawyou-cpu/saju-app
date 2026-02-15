@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- 카톡 공유용 메타 태그 (오픈그래프) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="天機누설 PRO - 2026 신년운세">
+    <meta property="og:description" content="20년 경력 전문가가 분석하는 정통 명리학. 지금 당신의 운명을 확인하세요.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1531265726475-52ad60219627?q=80&w=1000&auto=format&fit=crop">
+
+    <title>天機누설 PRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; overflow-x: hidden; }
+        .serif { font-family: 'Noto Serif KR', serif; }
+        .tab-bar { position: fixed; bottom: 0; width: 100%; height: 70px; background: white; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; align-items: center; z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+        .pillar-box { aspect-ratio: 1/1.1; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold; }
+        .wood { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+        .fire { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .earth { background: #fefce8; color: #854d0e; border: 1px solid #fef08a; }
+        .metal { background: #f9fafb; color: #374151; border: 1px solid #e5e7eb; }
+        .water { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+        .unknown { background: #f1f5f9; color: #94a3b8; border: 1px dashed #cbd5e1; }
+        .score-badge { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; border: 3px solid currentColor; font-size: 1.3rem; }
+        .card { background: white; border-radius: 24px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); overflow: hidden; }
+        .active-tab { color: #0f172a !important; font-weight: 800; }
+    </style>
+</head>
+<body class="pb-28">
+
+    <nav class="bg-slate-900 text-white p-5 flex justify-between items-center sticky top-0 z-50">
+        <h1 class="text-xl serif font-bold">天機누설 PRO</h1>
+        <button id="copyLinkBtn" class="p-2 bg-slate-800 rounded-full active:scale-90 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 100-5.368 3 3 0 000 5.368zm0 10.684a3 3 0 100-5.368 3 3 0 000 5.368z"></path></svg>
+        </button>
+    </nav>
+
+    <div id="mainView" class="p-4 max-w-xl mx-auto space-y-6">
+        <!-- 분석 탭 -->
+        <div id="tabNew" class="tab-content">
+            <div class="card p-6 border-t-8 border-slate-900">
+                <h2 class="text-2xl font-bold text-slate-800 mb-6">운명 감명</h2>
+                <form id="sajuForm" class="space-y-4">
+                    <input type="text" id="userName" placeholder="성함" class="w-full p-4 bg-slate-50 border rounded-2xl outline-none" required>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="date" id="birthDate" class="w-full p-4 bg-slate-50 border rounded-2xl text-sm" required>
+                        <input type="time" id="birthTime" class="w-full p-4 bg-slate-50 border rounded-2xl text-sm">
+                    </div>
+                    <div class="flex items-center justify-between px-2 pt-2">
+                        <div class="flex gap-4">
+                            <label class="text-sm font-bold"><input type="radio" name="gender" value="m" checked> 남</label>
+                            <label class="text-sm font-bold"><input type="radio" name="gender" value="f"> 여</label>
+                        </div>
+                        <label class="text-xs text-slate-400"><input type="checkbox" id="unknownTime" onchange="document.getElementById('birthTime').disabled = this.checked"> 시간 모름</label>
+                    </div>
+                    <button type="submit" class="w-full bg-slate-900 text-white font-black py-5 rounded-2xl shadow-xl active:scale-95 transition-transform text-lg mt-4">나의 운세 확인</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 보관함 탭 -->
+        <div id="tabList" class="tab-content hidden space-y-4">
+            <h2 class="text-2xl font-black px-2">보관함</h2>
+            <div id="profileList" class="space-y-3 pb-10"></div>
+        </div>
+
+        <!-- 상세 리포트 탭 -->
+        <div id="tabDetail" class="tab-content hidden">
+            <div id="reportArea"></div>
+            <button onclick="switchTab('tabList')" class="w-full mt-6 bg-slate-100 text-slate-500 py-4 rounded-2xl font-bold">목록으로</button>
+        </div>
+    </div>
+
+    <div class="tab-bar">
+        <button onclick="switchTab('tabNew')" class="flex flex-col items-center gap-1 active-tab" id="btnTabNew">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            <span class="text-[10px] font-bold">분석</span>
+        </button>
+        <button onclick="switchTab('tabList')" class="flex flex-col items-center gap-1 text-slate-300" id="btnTabList">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            <span class="text-[10px] font-bold">목록</span>
+        </button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, query, onSnapshot, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- 명리 엔진 ---
+        const GAN = ["갑(甲)", "을(乙)", "병(丙)", "정(丁)", "무(戊)", "기(己)", "경(庚)", "신(辛)", "임(壬)", "계(癸)"];
+        const JI = ["자(子)", "축(丑)", "인(寅)", "묘(卯)", "진(辰)", "사(巳)", "오(午)", "미(未)", "신(申)", "유(酉)", "술(戌)", "해(亥)"];
+        const GAN_ELEMENT = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4];
+        const JI_ELEMENT = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
+        const CLASS_MAP = ["wood", "fire", "earth", "metal", "water", "unknown"];
+
+        function calculateSaju(dateStr, timeStr, isUnknown) {
+            const date = new Date(dateStr);
+            const year = date.getFullYear(); const month = date.getMonth() + 1; const day = date.getDate();
+            let yearPivot = year; if (month < 2 || (month === 2 && day < 4)) yearPivot -= 1;
+            const yearIdx = (yearPivot - 1984 + 120) % 60;
+            const monthIdx = (month + (day < 6 ? -1 : 0) + 12) % 12;
+            const mStem = ((yearIdx % 10 % 5 * 2 + 2) + monthIdx) % 10;
+            const mBranch = (monthIdx + 2) % 12;
+            const dayIdx = (Math.floor((date - new Date(1900, 0, 1)) / 86400000) + 10) % 60;
+            let hStem = 10, hBranch = 12;
+            if (!isUnknown && timeStr) {
+                let [h, m] = timeStr.split(':').map(Number);
+                hBranch = Math.floor(((h * 60 + m - 30 + 1440) % 1440 + 60) / 120) % 12;
+                hStem = ((dayIdx % 10 % 5 * 2) + hBranch) % 10;
+            }
+            return { year: { stem: yearIdx % 10, branch: yearIdx % 12 }, month: { stem: mStem, branch: mBranch }, day: { stem: dayIdx % 10, branch: dayIdx % 12 }, hour: { stem: hStem, branch: hBranch } };
+        }
+
+        function analyzeSaju(p) {
+            const dmElem = GAN_ELEMENT[p.day.stem];
+            const score = 75 + (p.day.stem % 3) * 8;
+            const texts = ["인자하고 성장하려는 기운을 타고났습니다.", "열정적이고 화려하게 피어나는 기운을 가졌습니다.", "신중하고 믿음직스럽게 중재하는 기운이 있습니다.", "결단력 있고 의리 있는 강한 기운을 타고났습니다.", "유연하고 지혜롭게 흐르는 기운이 가득합니다."];
+            return { life: { score, char: texts[dmElem], color: ['text-green-600', 'text-red-600', 'text-yellow-600', 'text-slate-600', 'text-blue-600'][dmElem] }, year: { score: 65 + (p.month.branch % 4) * 10, general: "2026년은 당신의 역량이 세상에 드러나는 시기입니다. 자신감을 가지세요." } };
+        }
+
+        // --- Firebase & App ---
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'saju-final-mobile';
+        let currentUser = null;
+
+        const init = async () => {
+            await signInAnonymously(auth);
+            onAuthStateChanged(auth, user => { if (user) { currentUser = user; loadProfiles(); } });
+        };
+
+        const loadProfiles = () => {
+            const q = query(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'profiles'));
+            onSnapshot(q, (snapshot) => {
+                const listEl = document.getElementById('profileList'); listEl.innerHTML = '';
+                if (snapshot.empty) { listEl.innerHTML = '<div class="p-20 text-center text-slate-300 text-xs">보관함이 비어있습니다.</div>'; return; }
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data(); const div = document.createElement('div');
+                    div.className = 'card p-5 flex justify-between items-center mb-3 border border-slate-50';
+                    div.innerHTML = `<div onclick="window.showDetail('${docSnap.id}')" class="flex-1"><div class="font-bold text-slate-800">${data.name}</div><div class="text-[10px] text-slate-400 font-bold mt-1 uppercase">${data.birthDate}</div></div><button onclick="window.deleteProfile('${docSnap.id}')" class="text-slate-200 p-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>`;
+                    listEl.appendChild(div);
+                });
+            });
+        };
+
+        window.showDetail = async (id) => {
+            const snap = await getDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profiles', id)); if (!snap.exists()) return;
+            const data = snap.data(); const p = calculateSaju(data.birthDate, data.birthTime, data.unknown); const r = analyzeSaju(p);
+            document.getElementById('reportArea').innerHTML = `<div class="card p-8 border-b-8 border-slate-900"><div class="flex justify-between items-start mb-10"><div><h2 class="text-3xl serif font-black text-slate-800">${data.name}님</h2></div><div class="score-badge ${r.life.color}">${r.life.score}</div></div><div class="grid grid-cols-4 gap-2 mb-10 text-center">${['hour','day','month','year'].map(k => `<div class="pillar-box ${p[k].stem===10?'unknown':CLASS_MAP[GAN_ELEMENT[p[k].stem]]} mb-1">${p[k].stem===10?'?':GAN[p[k].stem].slice(-2,-1)}</div>`).join('')}</div><div class="space-y-4"><div class="p-5 bg-slate-50 rounded-2xl text-sm leading-6">${r.life.char}</div><div class="p-5 bg-orange-50 rounded-2xl border-l-4 border-orange-500 text-sm text-orange-800 leading-6">${r.year.general}</div></div></div>`;
+            switchTab('tabDetail');
+        };
+
+        window.deleteProfile = async (id) => { if (confirm('삭제하시겠습니까?')) await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profiles', id)); };
+
+        document.getElementById('copyLinkBtn').onclick = () => {
+            const url = window.location.href; const t = document.createElement('textarea');
+            document.body.appendChild(t); t.value = url; t.select(); document.execCommand('copy'); document.body.removeChild(t);
+            alert("주소가 복사되었습니다! 카톡에 붙여넣어 공유하세요.");
+        };
+
+        document.getElementById('sajuForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const profile = { name: document.getElementById('userName').value, birthDate: document.getElementById('birthDate').value, birthTime: document.getElementById('birthTime').value, gender: document.querySelector('input[name="gender"]:checked').value, unknown: document.getElementById('unknownTime').checked, createdAt: Date.now() };
+            const docRef = await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'profiles'), profile);
+            window.showDetail(docRef.id);
+        });
+
+        window.switchTab = (id) => {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden')); document.getElementById(id).classList.remove('hidden');
+            document.querySelectorAll('.tab-bar button').forEach(btn => btn.classList.replace('text-slate-900', 'text-slate-300'));
+            const active = id==='tabNew'?'btnTabNew':(id==='tabList'?'btnTabList':null);
+            if(active) document.getElementById(active).classList.replace('text-slate-300', 'text-slate-900');
+            window.scrollTo(0,0);
+        };
+
+        window.onload = init;
+    </script>
+</body>
+</html>
+
