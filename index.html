@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Saju Pro: 2026년 심층 정밀 운세</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --wood: #27ae60;
+            --fire: #e74c3c;
+            --earth: #f39c12;
+            --metal: #7f8c8d;
+            --water: #2980b9;
+        }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+            color: #334155;
+        }
+        .serif { font-family: 'Gowun Batang', serif; }
+        
+        /* Element Colors */
+        .c-wood { color: var(--wood); }
+        .c-fire { color: var(--fire); }
+        .c-earth { color: var(--earth); }
+        .c-metal { color: var(--metal); }
+        .c-water { color: var(--water); }
+        
+        /* Pillar Box Styling */
+        .pillar-box {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+        .pillar-box:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border-color: #cbd5e1; }
+        
+        .chinese-font {
+            font-family: 'Gowun Batang', serif;
+            font-weight: 700;
+            font-size: 2.2rem;
+            line-height: 1.1;
+        }
+        
+        /* Badges */
+        .god-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            color: #475569;
+            margin-bottom: 4px;
+        }
+        .shinsal-badge {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            color: white;
+            margin: 2px;
+            display: inline-block;
+            font-weight: 500;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        /* Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        .loading-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(255,255,255,0.95);
+            display: none; justify-content: center; align-items: center; z-index: 50;
+            backdrop-filter: blur(5px);
+        }
+        .spinner {
+            width: 60px; height: 60px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4f46e5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Text readability */
+        .analysis-text {
+            line-height: 1.8;
+            word-break: keep-all;
+            text-align: justify;
+        }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white py-6 shadow-lg sticky top-0 z-20">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-2xl md:text-3xl font-bold serif tracking-wider text-indigo-100">Master Saju Pro</h1>
+            <p class="text-slate-400 text-xs mt-1 font-light tracking-wide">정통 명리학 기반 2026년 병오년 심층 운세</p>
+        </div>
+    </header>
+
+    <!-- Loading -->
+    <div id="loader" class="loading-overlay">
+        <div class="text-center">
+            <div class="spinner mx-auto mb-6"></div>
+            <h2 class="text-xl font-bold text-slate-800 mb-2">사주 명식 심층 분석 중...</h2>
+            <p class="text-sm text-slate-500 font-medium" id="loadingText">생년월일시를 태양력으로 변환하고 있습니다.</p>
+        </div>
+    </div>
+
+    <!-- Input Section -->
+    <div class="container mx-auto px-4 mt-10 max-w-3xl">
+        <div class="bg-white rounded-3xl shadow-xl p-6 md:p-10 border border-slate-100">
+            <h2 class="text-xl font-bold text-slate-800 mb-8 flex items-center pb-4 border-b border-slate-100">
+                <span class="bg-indigo-600 text-white w-8 h-8 flex items-center justify-center rounded-full mr-3 text-sm font-bold shadow-md">1</span> 
+                사주 정보 입력
+            </h2>
+            <form id="sajuForm" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                <div class="col-span-1 md:col-span-2">
+                    <label class="block text-sm font-bold text-slate-600 mb-2">이름</label>
+                    <input type="text" id="username" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition hover:bg-slate-100" placeholder="홍길동" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-600 mb-2">성별</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer group">
+                            <input type="radio" name="gender" value="m" class="peer hidden" checked>
+                            <div class="text-center py-3 rounded-xl border border-slate-200 text-slate-500 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition font-bold shadow-sm group-hover:bg-slate-50">남성 (乾)</div>
+                        </label>
+                        <label class="cursor-pointer group">
+                            <input type="radio" name="gender" value="f" class="peer hidden">
+                            <div class="text-center py-3 rounded-xl border border-slate-200 text-slate-500 peer-checked:bg-pink-500 peer-checked:text-white peer-checked:border-pink-500 transition font-bold shadow-sm group-hover:bg-slate-50">여성 (坤)</div>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-600 mb-2">생년월일 (양력)</label>
+                    <input type="date" id="birthdate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:bg-slate-100 transition" required>
+                </div>
+                <div class="col-span-1 md:col-span-2">
+                    <label class="block text-sm font-bold text-slate-600 mb-2">태어난 시간</label>
+                    <div class="flex gap-4">
+                        <input type="time" id="birthtime" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:bg-slate-100 transition">
+                        <label class="flex items-center px-4 cursor-pointer border border-slate-200 rounded-xl hover:bg-slate-100 transition">
+                            <input type="checkbox" id="unknownTime" class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500 border-gray-300">
+                            <span class="ml-2 text-sm text-slate-600 font-medium">시간 모름</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="col-span-1 md:col-span-2 mt-4">
+                    <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-200 transition transform hover:-translate-y-1 text-lg">
+                        운세 분석 시작하기
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultContainer" class="hidden container mx-auto px-4 mt-12 max-w-5xl space-y-12">
+        
+        <!-- PART 1: 사주 원국 분석 -->
+        <section class="animate-fade-up">
+            <div class="text-center mb-10">
+                <span class="bg-indigo-50 text-indigo-600 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase mb-3 inline-block">Destiny Chart</span>
+                <h3 class="text-3xl md:text-4xl font-bold text-slate-800 serif">
+                    <span id="resName" class="text-indigo-600 relative inline-block">
+                        <span class="relative z-10"></span>
+                        <span class="absolute bottom-1 left-0 w-full h-3 bg-indigo-100 -z-0"></span>
+                    </span>님의 사주 원국
+                </h3>
+            </div>
+            
+            <div class="grid grid-cols-4 gap-2 md:gap-6 max-w-4xl mx-auto mb-12">
+                <!-- Pillars injected via JS -->
+                <div id="hourCol" class="flex flex-col items-center"></div>
+                <div id="dayCol" class="flex flex-col items-center transform scale-105 z-10 origin-bottom"></div>
+                <div id="monthCol" class="flex flex-col items-center"></div>
+                <div id="yearCol" class="flex flex-col items-center"></div>
+            </div>
+
+            <!-- Analysis Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+                <!-- Radar Chart -->
+                <div class="md:col-span-5 bg-white p-6 md:p-8 rounded-3xl shadow-lg border border-slate-100">
+                    <h4 class="text-lg font-bold text-slate-800 mb-6 flex items-center">
+                        <span class="w-1.5 h-6 bg-indigo-500 rounded-full mr-3"></span>오행의 균형
+                    </h4>
+                    <div class="chart-wrapper h-64 relative">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                    <div class="mt-6 bg-indigo-50 p-4 rounded-xl text-center border border-indigo-100">
+                         <p id="elementSummary" class="text-sm text-indigo-900 font-medium"></p>
+                    </div>
+                </div>
+
+                <!-- Personality & Shinsal -->
+                <div class="md:col-span-7 space-y-8">
+                    <!-- Day Master Analysis -->
+                    <div class="bg-white p-6 md:p-8 rounded-3xl shadow-lg border border-slate-100">
+                        <h4 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                            <span class="w-1.5 h-6 bg-green-500 rounded-full mr-3"></span>타고난 기질 (심층 분석)
+                        </h4>
+                        <p id="ilganAnalysis" class="text-slate-600 text-sm md:text-base analysis-text"></p>
+                    </div>
+                    
+                    <!-- Shinsal & Ten Gods -->
+                    <div class="bg-white p-6 md:p-8 rounded-3xl shadow-lg border border-slate-100">
+                        <h4 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                            <span class="w-1.5 h-6 bg-purple-500 rounded-full mr-3"></span>주요 신살(神殺) 및 특성
+                        </h4>
+                        <div id="shinsalList" class="flex flex-wrap gap-2 mb-4">
+                            <!-- Badges injected here -->
+                        </div>
+                        <p id="shinsalDesc" class="text-slate-600 text-sm leading-7 bg-purple-50 p-5 rounded-xl border border-purple-100"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PART 2: 2026 운세 -->
+        <section class="animate-fade-up" style="animation-delay: 0.2s;">
+            <div class="relative bg-gradient-to-br from-red-600 to-orange-700 rounded-[2.5rem] p-8 md:p-14 text-white overflow-hidden shadow-2xl shadow-orange-200/50">
+                <!-- Background Pattern -->
+                <div class="absolute top-0 right-0 w-96 h-96 bg-white opacity-5 rounded-full blur-3xl transform translate-x-1/3 -translate-y-1/3 pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 w-72 h-72 bg-yellow-400 opacity-10 rounded-full blur-3xl transform -translate-x-1/3 translate-y-1/3 pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 border-b border-white/10 pb-8">
+                        <div>
+                            <span class="bg-white/20 backdrop-blur-sm text-white px-4 py-1.5 rounded-full text-xs font-bold mb-3 inline-block shadow-sm">2026 PREDICTION</span>
+                            <h3 class="text-3xl md:text-5xl font-bold serif mb-2">2026 병오년(丙午年)</h3>
+                            <p class="text-orange-100 text-base font-light opacity-90">붉은 말의 해, 당신에게 다가올 거대한 흐름</p>
+                        </div>
+                        <div class="mt-6 md:mt-0 text-right">
+                            <div class="text-7xl font-bold serif leading-none drop-shadow-lg" id="score2026"></div>
+                            <div class="text-sm text-orange-200 font-medium mt-1">운세 종합 지수</div>
+                        </div>
+                    </div>
+
+                    <!-- General 2026 Text -->
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-8 mb-10 border border-white/20 shadow-inner">
+                        <h4 class="font-bold text-xl mb-4 flex items-center text-orange-50">
+                            <span class="mr-3 text-2xl">🔮</span> 2026년 총평 및 핵심 키워드
+                        </h4>
+                        <p id="total2026" class="leading-loose text-white text-base md:text-lg analysis-text font-light"></p>
+                    </div>
+
+                    <!-- Detailed Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Wealth -->
+                        <div class="bg-white text-slate-800 p-6 rounded-2xl shadow-lg border-b-4 border-yellow-400 hover:transform hover:-translate-y-1 transition duration-300">
+                            <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+                                <h5 class="font-bold text-lg text-slate-700 flex items-center"><span class="mr-2 text-xl">💰</span> 재물운</h5>
+                                <div class="flex text-yellow-400 text-sm" id="starWealth"></div>
+                            </div>
+                            <p id="textWealth" class="text-sm text-slate-600 analysis-text"></p>
+                        </div>
+                        
+                        <!-- Career -->
+                        <div class="bg-white text-slate-800 p-6 rounded-2xl shadow-lg border-b-4 border-blue-500 hover:transform hover:-translate-y-1 transition duration-300">
+                            <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+                                <h5 class="font-bold text-lg text-slate-700 flex items-center"><span class="mr-2 text-xl">🏆</span> 직업/사업운</h5>
+                                <div class="flex text-blue-500 text-sm" id="starCareer"></div>
+                            </div>
+                            <p id="textCareer" class="text-sm text-slate-600 analysis-text"></p>
+                        </div>
+
+                        <!-- Love -->
+                        <div class="bg-white text-slate-800 p-6 rounded-2xl shadow-lg border-b-4 border-pink-400 hover:transform hover:-translate-y-1 transition duration-300">
+                            <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+                                <h5 class="font-bold text-lg text-slate-700 flex items-center"><span class="mr-2 text-xl">💕</span> 연애/대인관계</h5>
+                                <div class="flex text-pink-400 text-sm" id="starLove"></div>
+                            </div>
+                            <p id="textLove" class="text-sm text-slate-600 analysis-text"></p>
+                        </div>
+
+                        <!-- Health -->
+                        <div class="bg-white text-slate-800 p-6 rounded-2xl shadow-lg border-b-4 border-green-500 hover:transform hover:-translate-y-1 transition duration-300">
+                            <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+                                <h5 class="font-bold text-lg text-slate-700 flex items-center"><span class="mr-2 text-xl">🌿</span> 건강/컨디션</h5>
+                                <div class="flex text-green-500 text-sm" id="starHealth"></div>
+                            </div>
+                            <p id="textHealth" class="text-sm text-slate-600 analysis-text"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-slate-400 text-xs py-10">
+            <p>※ 본 결과는 명리학적 알고리즘(자평명리)에 의한 분석이며, 인생의 참고용으로만 활용하세요.</p>
+            <p class="mt-1 font-serif">Master Saju Pro v3.0</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- DATA & CONSTANTS ---
+        const STEMS = [
+            { char: '甲', kor: '갑', element: 'wood', yinYang: 'yang' }, { char: '乙', kor: '을', element: 'wood', yinYang: 'yin' },
+            { char: '丙', kor: '병', element: 'fire', yinYang: 'yang' }, { char: '丁', kor: '정', element: 'fire', yinYang: 'yin' },
+            { char: '戊', kor: '무', element: 'earth', yinYang: 'yang' }, { char: '己', kor: '기', element: 'earth', yinYang: 'yin' },
+            { char: '庚', kor: '경', element: 'metal', yinYang: 'yang' }, { char: '辛', kor: '신', element: 'metal', yinYang: 'yin' },
+            { char: '壬', kor: '임', element: 'water', yinYang: 'yang' }, { char: '癸', kor: '계', element: 'water', yinYang: 'yin' }
+        ];
+        const BRANCHES = [
+            { char: '子', kor: '자', element: 'water', yinYang: 'yang', animal: '쥐', group: 'water' },
+            { char: '丑', kor: '축', element: 'earth', yinYang: 'yin', animal: '소', group: 'metal' },
+            { char: '寅', kor: '인', element: 'wood', yinYang: 'yang', animal: '호랑이', group: 'fire' },
+            { char: '卯', kor: '묘', element: 'wood', yinYang: 'yin', animal: '토끼', group: 'wood' },
+            { char: '辰', kor: '진', element: 'earth', yinYang: 'yang', animal: '용', group: 'water' },
+            { char: '巳', kor: '사', element: 'fire', yinYang: 'yin', animal: '뱀', group: 'metal' },
+            { char: '午', kor: '오', element: 'fire', yinYang: 'yang', animal: '말', group: 'fire' },
+            { char: '未', kor: '미', element: 'earth', yinYang: 'yin', animal: '양', group: 'wood' },
+            { char: '申', kor: '신', element: 'metal', yinYang: 'yang', animal: '원숭이', group: 'water' },
+            { char: '酉', kor: '유', element: 'metal', yinYang: 'yin', animal: '닭', group: 'metal' },
+            { char: '戌', kor: '술', element: 'earth', yinYang: 'yang', animal: '개', group: 'fire' },
+            { char: '亥', kor: '해', element: 'water', yinYang: 'yin', animal: '돼지', group: 'wood' }
+        ];
+
+        const TEN_GODS = {
+            same: { yang: '비견', yin: '겁재' }, // 친구/경쟁
+            output: { yang: '식신', yin: '상관' }, // 표현/재능
+            wealth: { yang: '편재', yin: '정재' }, // 재물/결과
+            official: { yang: '편관', yin: '정관' }, // 직장/명예
+            resource: { yang: '편인', yin: '정인' } // 공부/문서
+        };
+
+        const EL_MAP = { wood: 0, fire: 1, earth: 2, metal: 3, water: 4 };
+        const TERM_STARTS = [4, 6, 5, 5, 6, 7, 7, 8, 8, 8, 7, 6]; 
+
+        // --- CALCULATION LOGIC (UNCHANGED CORE LOGIC) ---
+
+        function getGanJi(year, month, day, hour, isUnknownTime) {
+            let sajuYear = year;
+            if (month < 2 || (month === 2 && day < 4)) sajuYear = year - 1;
+            
+            const yStemIdx = (sajuYear - 4) % 10;
+            const yBranchIdx = (sajuYear - 4) % 12;
+            const yearPillar = { 
+                stem: STEMS[yStemIdx < 0 ? yStemIdx + 10 : yStemIdx], 
+                branch: BRANCHES[yBranchIdx < 0 ? yBranchIdx + 12 : yBranchIdx] 
+            };
+
+            let termDay = TERM_STARTS[month - 1];
+            let sajuMonthIdx; 
+            if (day >= termDay) sajuMonthIdx = (month - 2); 
+            else sajuMonthIdx = (month - 3);
+            if (sajuMonthIdx < 0) sajuMonthIdx += 12; 
+            
+            const mBranchIdx = (sajuMonthIdx + 2) % 12;
+            const yStemVal = STEMS.indexOf(yearPillar.stem);
+            const mStemIdx = ((yStemVal % 5) * 2 + 2 + sajuMonthIdx) % 10;
+            
+            const monthPillar = { stem: STEMS[mStemIdx], branch: BRANCHES[mBranchIdx] };
+
+            const base = new Date(1900, 0, 1);
+            const diff = Math.floor((Date.UTC(year, month-1, day) - Date.UTC(1900, 0, 1)) / (1000 * 60 * 60 * 24));
+            
+            let dStemIdx = (0 + diff) % 10;
+            let dBranchIdx = (10 + diff) % 12;
+            if(dStemIdx < 0) dStemIdx += 10;
+            if(dBranchIdx < 0) dBranchIdx += 12;
+            
+            const dayPillar = { stem: STEMS[dStemIdx], branch: BRANCHES[dBranchIdx] };
+
+            let hourPillar = null;
+            if (!isUnknownTime) {
+                const hBranchIdx = Math.floor((hour + 1) / 2) % 12;
+                const dStemVal = STEMS.indexOf(dayPillar.stem);
+                const hStemIdx = ((dStemVal % 5) * 2 + hBranchIdx) % 10;
+                hourPillar = { stem: STEMS[hStemIdx], branch: BRANCHES[hBranchIdx] };
+            }
+
+            return { year: yearPillar, month: monthPillar, day: dayPillar, hour: hourPillar };
+        }
+
+        function getTenGod(dayStem, target) {
+            const dEl = EL_MAP[dayStem.element];
+            const tEl = EL_MAP[target.element];
+            const diff = (tEl - dEl + 5) % 5;
+            const samePol = dayStem.yinYang === target.yinYang;
+            
+            if (diff === 0) return samePol ? TEN_GODS.same.yang : TEN_GODS.same.yin;
+            if (diff === 1) return samePol ? TEN_GODS.output.yang : TEN_GODS.output.yin;
+            if (diff === 2) return samePol ? TEN_GODS.wealth.yang : TEN_GODS.wealth.yin;
+            if (diff === 3) return samePol ? TEN_GODS.official.yang : TEN_GODS.official.yin;
+            if (diff === 4) return samePol ? TEN_GODS.resource.yang : TEN_GODS.resource.yin;
+        }
+
+        function calcShinsal(pillars) {
+            const db = pillars.day.branch.animal;
+            const yb = pillars.year.branch.animal;
+            const dayMaster = pillars.day.stem.char;
+            
+            let shinsals = [];
+            const checkBranches = [pillars.year.branch, pillars.month.branch, pillars.day.branch, pillars.hour ? pillars.hour.branch : null];
+            
+            // 도화, 역마, 화개, 천을귀인 로직 유지
+            const dohwaMap = { '돼지':'쥐', '토끼':'쥐', '양':'쥐', '호랑이':'토끼', '말':'토끼', '개':'토끼', '뱀':'말', '닭':'말', '소':'말', '원숭이':'닭', '쥐':'닭', '용':'닭' };
+            const targetDohwa = dohwaMap[yb] || dohwaMap[db];
+            
+            const yeokmaMap = { '돼지':'뱀', '토끼':'뱀', '양':'뱀', '호랑이':'원숭이', '말':'원숭이', '개':'원숭이', '뱀':'돼지', '닭':'돼지', '소':'돼지', '원숭이':'호랑이', '쥐':'호랑이', '용':'호랑이' };
+            const targetYeokma = yeokmaMap[yb] || yeokmaMap[db];
+
+            const hwagaeMap = { '돼지':'양', '토끼':'양', '양':'양', '호랑이':'개', '말':'개', '개':'개', '뱀':'소', '닭':'소', '소':'소', '원숭이':'용', '쥐':'용', '용':'용' };
+            const targetHwagae = hwagaeMap[yb] || hwagaeMap[db];
+
+            const nobleMap = { 
+                '甲':['소','양'], '戊':['소','양'], '庚':['소','양'],
+                '乙':['쥐','원숭이'], '己':['쥐','원숭이'],
+                '丙':['돼지','닭'], '丁':['돼지','닭'],
+                '壬':['토끼','뱀'], '癸':['토끼','뱀'],
+                '辛':['호랑이','말']
+            };
+            const nobles = nobleMap[dayMaster] || [];
+
+            let hasDohwa = false, hasYeokma = false, hasHwagae = false, hasNoble = false;
+
+            checkBranches.forEach((b) => {
+                if(!b) return;
+                const animal = b.animal;
+                if(animal === targetDohwa && !hasDohwa) { shinsals.push({name:'도화살', desc:'만인에게 사랑받는 매력과 예술적 끼가 흐르는 기운입니다.', color:'bg-pink-500'}); hasDohwa=true; }
+                if(animal === targetYeokma && !hasYeokma) { shinsals.push({name:'역마살', desc:'한곳에 머물기보다 이동과 변화를 통해 발전하는 활동성입니다.', color:'bg-blue-500'}); hasYeokma=true; }
+                if(animal === targetHwagae && !hasHwagae) { shinsals.push({name:'화개살', desc:'내면의 철학과 예술성, 그리고 종교적 귀의를 의미하는 심오함입니다.', color:'bg-purple-500'}); hasHwagae=true; }
+                if(nobles.includes(animal) && !hasNoble) { shinsals.push({name:'천을귀인', desc:'흉을 길로 바꾸어주는 최고의 길신으로, 결정적 순간 도움을 받습니다.', color:'bg-yellow-500'}); hasNoble=true; }
+            });
+
+            if(shinsals.length === 0) shinsals.push({name:'평범', desc:'특정한 살의 영향보다는 오행의 흐름이 원만하여 안정적인 구성입니다.', color:'bg-gray-400'});
+
+            return shinsals;
+        }
+
+        // --- EXPANDED ANALYSIS FUNCTIONS (ENHANCED TEXT GENERATION) ---
+
+        function analyze(pillars) {
+            const dayStem = pillars.day.stem;
+            const counts = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+            
+            const add = (p) => { 
+                if(!p) return;
+                counts[p.stem.element]++; 
+                counts[p.branch.element]++; 
+            };
+            add(pillars.year); add(pillars.month); add(pillars.day); add(pillars.hour);
+
+            const monthEl = pillars.month.branch.element;
+            const isDeukRyeong = monthEl === dayStem.element || (EL_MAP[monthEl] + 1) % 5 === EL_MAP[dayStem.element]; 
+            
+            // 신강/신약 약식 계산
+            const myForce = counts[dayStem.element] + counts[Object.keys(counts)[(EL_MAP[dayStem.element]+4)%5]]; 
+            const isStrong = myForce >= 4 || (myForce >= 3 && isDeukRyeong);
+
+            const shinsals = calcShinsal(pillars);
+            
+            // Generate Enhanced Text
+            const ilganDesc = getIlganDetailed(dayStem, isStrong, pillars.month.branch, counts);
+            const p2026 = predict2026Detail(dayStem, isStrong, counts, pillars);
+
+            return { counts, ilganDesc, p2026, dayStem, shinsals, isStrong };
+        }
+
+        function getIlganDetailed(stem, isStrong, monthBranch, counts) {
+            const nature = {
+                '甲': "곧게 뻗은 거목처럼 강직한 리더십을 지녔습니다. 타협하기보다는 자신의 신념을 밀고 나가는 추진력이 돋보이며, 그늘이 되어주는 포용력도 갖추고 있습니다.",
+                '乙': "끈질긴 생명력을 지닌 화초처럼 환경 적응력이 뛰어납니다. 유연한 사고방식으로 난관을 우회하여 목표를 달성하는 실속파이며, 대인관계가 부드럽습니다.",
+                '丙': "하늘의 태양처럼 밝고 정열적입니다. 숨김없는 솔직함과 화끈한 성격으로 주변을 환하게 비추지만, 때로는 급한 성미로 실수를 할 수 있습니다.",
+                '丁': "어둠을 밝히는 촛불처럼 섬세하고 따뜻한 마음씨를 가졌습니다. 겉으로는 조용해 보이지만 내면에 뜨거운 열정과 집요한 집중력을 품고 있는 외유내강형입니다.",
+                '戊': "광활한 대지처럼 묵묵하고 신뢰감을 줍니다. 모든 것을 수용하는 포용력이 있으나, 한번 고집을 부리면 꺾기 힘든 뚝심이 있는 중후한 성품입니다.",
+                '己': "비옥한 텃밭처럼 다재다능하고 현실적입니다. 타인을 교육하거나 기르는 데 재능이 있으며, 자기 주장을 내세우기보다 조화롭게 융화되는 성격입니다.",
+                '庚': "다듬어지지 않은 원석처럼 결단력이 강하고 의리가 있습니다. 맺고 끊음이 확실하며, 혁명적인 기질로 상황을 주도하는 카리스마가 있습니다.",
+                '辛': "반짝이는 보석처럼 예민하고 깔끔합니다. 정확하고 냉철한 판단력으로 일처리가 빈틈없으며, 자존심이 매우 강해 상처를 쉽게 받기도 합니다.",
+                '壬': "도도하게 흐르는 강물처럼 유연하고 지혜롭습니다. 임기응변에 능하고 스케일이 크며, 포용력이 넓어 다양한 사람들과 잘 어울리는 친화력이 있습니다.",
+                '癸': "스며드는 봄비처럼 차분하고 사려 깊습니다. 기획력과 아이디어가 풍부하며, 조용히 자신의 실속을 챙기면서도 타인의 마음을 잘 헤아리는 감수성이 있습니다."
+            };
+
+            const seasonTxt = {
+                'wood': "생동감이 넘치는 봄에 태어나, 새로운 일을 벌이는 기획력과 추진력이 남다릅니다.",
+                'fire': "열정이 가득한 여름에 태어나, 매사 활동적이고 화려함을 추구하며 표현력이 뛰어납니다.",
+                'metal': "결실의 계절 가을에 태어나, 이성적이고 냉철하며 공과 사를 명확히 구분하는 성향입니다.",
+                'water': "지혜로운 겨울에 태어나, 생각이 깊고 내실을 다지며 침착하게 기회를 기다릴 줄 압니다.",
+                'earth': "계절의 환절기에 태어나, 중재 능력이 뛰어나고 신중하며 믿음을 중요시합니다."
+            }[monthBranch.element];
+
+            const strengthDetail = isStrong 
+                ? "사주의 기운이 강하여(신강), 주관이 뚜렷하고 타인의 의견보다는 자신의 소신대로 밀고 나가는 힘이 있습니다. 독립적인 사업이나 전문직이 잘 어울립니다." 
+                : "사주의 기운이 부드러워(신약), 상황에 맞게 유연하게 대처하며 타인과의 협력을 통해 성취를 이루는 타입입니다. 조직 생활이나 참모 역할에서 빛을 발합니다.";
+
+            // Balance Advice
+            let balanceTxt = "";
+            if (counts.fire >= 3) balanceTxt = "화(火) 기운이 많아 성격이 급하고 다혈질일 수 있으니 차분함(수)을 기르는 것이 좋습니다. ";
+            else if (counts.water >= 3) balanceTxt = "수(水) 기운이 많아 생각이 너무 많아 우울해질 수 있으니 활동성(화)을 늘려야 합니다. ";
+            else if (counts.wood >= 3) balanceTxt = "목(木) 기운이 많아 시작은 좋으나 끝맺음이 약할 수 있으니 끈기(금)를 길러야 합니다. ";
+            else if (counts.metal >= 3) balanceTxt = "금(金) 기운이 많아 너무 냉정하게 보일 수 있으니 부드러운 언어(화/수)를 사용하는 것이 좋습니다. ";
+            else if (counts.earth >= 3) balanceTxt = "토(土) 기운이 많아 융통성이 부족하고 고집이 셀 수 있으니 변화(목)를 두려워하지 마세요. ";
+            else balanceTxt = "오행의 분포가 비교적 고르기에 치우치지 않는 원만한 성품을 유지할 수 있습니다.";
+
+            return `당신은 ${stem.char}(${stem.kor})일간으로 태어났습니다. ${nature[stem.char]} <br><br>또한 ${seasonTxt} ${strengthDetail} <br><br><b>💡 조언:</b> ${balanceTxt}`;
+        }
+
+        function predict2026Detail(dayStem, isStrong, counts, pillars) {
+            // 2026 병오(丙午) = 천간 丙(화), 지지 午(화) => 강력한 불기둥의 해
+            // 조후 체크
+            const isTooHot = (counts.fire + counts.wood) >= 4; // 화기가 이미 많음
+            const isTooCold = (counts.water + counts.metal) >= 4; // 수기가 너무 많음
+
+            let result = { score: 0, total: "", wealth: {}, career: {}, love: {}, health: {} };
+
+            // Helper to generate text variations
+            const genText = (base, advice) => `${base} ${advice}`;
+
+            // --- ANALYSIS LOGIC BY ELEMENT ---
+            switch(dayStem.element) {
+                // 1. 목(Wood) 일간 (甲, 乙)
+                case 'wood':
+                    // 목생화(식상운): 표현, 활동, 재능 발휘, 탈진
+                    result.score = isStrong ? 88 : 55;
+                    result.total = `2026년은 당신의 나무(Wood) 기운이 거대한 불(Fire)을 만나 활활 타오르는 '목분화열(木焚火熱)'의 형국입니다. 내재된 재능과 끼가 밖으로 폭발적으로 표출되는 시기로, 당신의 능력을 세상이 알아주게 됩니다. \n\n다만, 나무가 불을 피우느라 자신의 몸을 태우는 형상이므로, 성과만큼 신체적인 소모가 극심할 수 있습니다. ${isStrong ? '신강한 사주라 이 강한 활동력을 감당해내며 큰 성취를 이룹니다.' : '신약한 사주는 과로로 인한 번아웃을 각별히 주의해야 합니다. 벌려놓은 일은 많은데 수습이 안 될 수 있습니다.'}`;
+                    
+                    result.career = { 
+                        star: 5, 
+                        text: "아이디어가 샘솟고 창의력이 폭발합니다. 기획, 예술, 영업 분야에서 탁월한 성과를 냅니다. 새로운 프로젝트를 시작하기에 최적기이나, 독단적인 행동은 피하세요." 
+                    };
+                    result.wealth = { 
+                        star: 4, 
+                        text: "활동한 만큼 수익으로 연결됩니다(식신생재). 그러나 소비 심리 또한 커져, 버는 족족 화려한 곳에 지출할 수 있습니다. 저축보다는 투자를 하고 싶어지는 해입니다." 
+                    };
+                    result.love = { 
+                        star: 3, 
+                        text: "여성은 자녀운이 강하게 들어오거나 자녀 문제로 신경 쓸 일이 많아집니다. 남성은 처가와의 인연이 깊어집니다. 연애 중이라면 감정 표현이 솔직해져 관계가 급진전됩니다." 
+                    };
+                    result.health = { 
+                        star: isTooHot ? 1 : 3, 
+                        text: isTooHot ? "화기가 너무 강해 정신적인 스트레스와 염증성 질환, 탈모 등을 주의하세요. 물을 자주 마시고 명상이 필요합니다." : "에너지 소모가 큽니다. 충분한 수면이 보약입니다." 
+                    };
+                    break;
+
+                // 2. 화(Fire) 일간 (丙, 丁)
+                case 'fire':
+                    // 화-화(비겁운): 경쟁, 자존심, 독립, 군겁쟁재
+                    result.score = isStrong ? 45 : 85; 
+                    result.total = `2026년은 불이 불을 만난 격으로, 당신의 세력이 하늘과 땅을 덮을 만큼 강력해지는 시기입니다. 주체성과 자립심이 강해져 독립을 하거나 새로운 일을 도모하려 합니다. \n\n${isStrong ? '이미 강한 사주에 불이 더해지니 독선과 아집으로 주변과 마찰이 생길 수 있습니다. 특히 재물을 두고 경쟁자들과 다투는 군겁쟁재(群劫爭財)를 조심해야 합니다.' : '신약했던 사주는 친구나 동료의 도움을 받아 큰 힘을 얻게 됩니다. 협업을 통해 그동안 못했던 일을 추진할 수 있는 호운입니다.'}`;
+
+                    result.career = { 
+                        star: isStrong ? 2 : 5, 
+                        text: isStrong ? "지나친 자신감으로 무리한 확장을 하면 낭패를 봅니다. 동업은 피하는 것이 상책입니다." : "주변의 도움으로 승진하거나 좋은 제안을 받습니다. 팀 프로젝트에서 리더십을 발휘하세요." 
+                    };
+                    result.wealth = { 
+                        star: 2, 
+                        text: "돈이 들어와도 곧바로 나가는 형국입니다. 가까운 사람과의 금전 거래는 절대 금물이며, 투자보다는 현상 유지에 힘써야 합니다. 사기수를 조심하세요." 
+                    };
+                    result.love = { 
+                        star: 2, 
+                        text: "남성은 배우자나 연인과 다툼이 잦아질 수 있습니다(비겁이 재성을 극함). 자신의 주장을 조금 굽히고 상대방을 배려하지 않으면 이별수가 있습니다." 
+                    };
+                    result.health = { 
+                        star: 3, 
+                        text: "심혈관 계통이나 고혈압을 주의해야 합니다. 욱하는 성질을 다스리지 못하면 화병이 생길 수 있습니다." 
+                    };
+                    break;
+
+                // 3. 토(Earth) 일간 (戊, 己)
+                case 'earth':
+                    // 화생토(인성운): 문서, 공부, 계약, 모친, 귀인
+                    result.score = 92; 
+                    if(isTooHot) result.score = 70; // 너무 뜨거우면 흙이 마름(조토)
+
+                    result.total = `2026년은 강렬한 불이 흙을 단단하게 구워주는 형국입니다. 나를 돕는 귀인이 나타나고, 문서나 자격증 취득 등 학문적 성취와 계약운이 매우 강하게 들어옵니다. \n\n${isTooHot ? '다만, 사주가 너무 건조한 경우 흙이 메말라 갈라질 수 있습니다. 융통성이 없어지고 고립될 수 있으니 주변과 소통하며 유연함을 가져야 합니다.' : '안정적인 기반을 다지는 해입니다. 윗사람이나 스승의 혜택을 입게 되며, 준비해온 일들이 인정을 받게 됩니다.'}`;
+
+                    result.career = { 
+                        star: 5, 
+                        text: "승진, 합격, 포상 운이 따릅니다. 결재권을 쥐게 되거나 명예가 올라가는 일이 생깁니다. 이직보다는 현재 위치에서 인정을 받는 것이 유리합니다." 
+                    };
+                    result.wealth = { 
+                        star: 4, 
+                        text: "부동산 매매나 계약을 통한 이익이 기대됩니다. 현금 흐름보다는 자산의 가치가 상승하는 시기입니다. 문서 관리를 철저히 하면 큰 이득을 봅니다." 
+                    };
+                    result.love = { 
+                        star: 4, 
+                        text: "안정적인 만남을 추구하게 됩니다. 여성은 모성애가 발동하거나 연하의 이성과 인연이 닿을 수 있습니다. 기혼자는 어머니나 집안 어른들의 일에 관여하게 됩니다." 
+                    };
+                    result.health = { 
+                        star: 4, 
+                        text: "전반적으로 건강하나, 소화기 계통이나 피부 트러블(건조증)을 주의해야 합니다. 규칙적인 식습관이 중요합니다." 
+                    };
+                    break;
+
+                // 4. 금(Metal) 일간 (庚, 辛)
+                case 'metal':
+                    // 화극금(관성운): 직장, 명예, 압박, 남자, 스트레스
+                    result.score = isStrong ? 95 : 60;
+                    result.total = `2026년은 쇠가 용광로에 들어가는 시기입니다. 당신을 제련하여 도구(보석)로 만드는 과정이라 명예와 직위는 올라가지만, 그 과정에서 강한 압박과 스트레스를 받게 됩니다. \n\n${isStrong ? '신강한 사주는 불이 쇠를 다듬어주니 고속 승진, 취업, 영전 등 대발하는 운입니다. 리더의 자리에 오를 수 있습니다.' : '신약한 사주는 불이 쇠를 녹여버리니 건강 악화나 과중한 업무로 인한 고통이 따를 수 있습니다. 책임을 너무 많이 떠안지 마세요.'}`;
+
+                    result.career = { 
+                        star: isStrong ? 5 : 2, 
+                        text: isStrong ? "권력을 쥐거나 중요한 직책을 맡습니다. 관운이 트여 공직이나 대기업 취업에 유리합니다." : "직장 상사와의 갈등이나 과도한 업무로 이직을 고민하게 됩니다. 버티는 것이 이기는 것입니다." 
+                    };
+                    result.wealth = { 
+                        star: 3, 
+                        text: "명예를 쫓으면 재물은 자연히 따라옵니다. 하지만 돈을 쫓아 무리한 투자를 하면 관재구설(법적 문제)에 휘말릴 수 있으니 정직하게 벌어야 합니다." 
+                    };
+                    result.love = { 
+                        star: 5, 
+                        text: "여성에게는 강력한 남성운(관성)이 들어옵니다. 카리스마 있고 능력 있는 배우자감을 만날 확률이 높습니다. 남성은 자녀로 인한 기쁨이 있습니다." 
+                    };
+                    result.health = { 
+                        star: 1, 
+                        text: "폐, 대장, 호흡기 계통이 약해지기 쉽습니다. 금(Metal)이 녹는 형상이니 뼈나 치아 건강도 유의해야 합니다." 
+                    };
+                    break;
+
+                // 5. 수(Water) 일간 (壬, 癸)
+                case 'water':
+                    // 수극화(재성운): 재물, 결과, 여자, 목표 달성
+                    result.score = isStrong ? 98 : 40;
+                    result.total = `2026년은 물이 불을 만나 재물을 취하러 가는 시기입니다. 인생의 큰 기회와 결과물이 눈앞에 펼쳐집니다. \n\n${isStrong ? '신강한 사주는 수극화(水克火)하여 큰 재물을 거머쥐는 대박의 운세입니다. 사업 확장, 투자 성공 등 노력이 결실로 돌아옵니다.' : '신약한 사주는 재다신약(財多身弱)의 형국입니다. 눈앞의 재물을 탐하다가 건강을 잃거나 오히려 돈 때문에 곤란을 겪을 수 있습니다. 욕심을 내려놓아야 안전합니다.'}`;
+
+                    result.career = { 
+                        star: 4, 
+                        text: "성과급, 인센티브 등 실질적인 보상이 따릅니다. 목표 지향적으로 일하게 되며, 결과물이 확실하게 나옵니다. 금융, 무역, 유통 관련 종사자는 더욱 길합니다." 
+                    };
+                    result.wealth = { 
+                        star: isStrong ? 5 : 2, 
+                        text: isStrong ? "재물운이 최상입니다. 뜻하지 않은 횡재수도 있으며 자산 증식의 호기입니다." : "돈은 들어오나 병원비나 사고 처리 비용으로 나갈 수 있습니다. 들어온 돈을 지키는 데 주력하세요." 
+                    };
+                    result.love = { 
+                        star: 5, 
+                        text: "남성에게는 매력적인 여성이 나타나는 시기입니다. 연애운과 결혼운이 모두 좋습니다. 여성은 시댁과의 관계에 변화가 생기거나, 현실적인 조건의 남자를 선호하게 됩니다." 
+                    };
+                    result.health = { 
+                        star: 2, 
+                        text: "신장, 방광 등 비뇨기 계통이 약해질 수 있습니다. 너무 무리하면 수(Water) 기운이 고갈되어 만성 피로에 시달릴 수 있습니다." 
+                    };
+                    break;
+            }
+
+            return result;
+        }
+
+        function getStarHTML(count) {
+            let html = '';
+            for(let i=0; i<5; i++) {
+                html += i < count ? '★' : '<span class="text-slate-200">★</span>';
+            }
+            return html;
+        }
+
+        function renderPillar(id, pillar, dayStem, label) {
+            const el = document.getElementById(id);
+            if (!pillar) {
+                el.innerHTML = `<div class="pillar-box w-full h-40 flex flex-col items-center justify-center text-slate-300 border border-dashed border-slate-300 bg-slate-50"><span class="text-xs">시간 모름</span></div>`;
+                return;
+            }
+            
+            const stemTen = getTenGod(dayStem, pillar.stem);
+            const branchTen = getTenGod(dayStem, pillar.branch);
+            
+            el.innerHTML = `
+                <div class="text-xs text-slate-500 mb-2 font-medium tracking-tight">${label}</div>
+                <div class="pillar-box w-full p-4 flex flex-col items-center border-t-4 border-${pillar.stem.element === 'wood' ? 'green' : pillar.stem.element === 'fire' ? 'red' : pillar.stem.element === 'earth' ? 'yellow' : pillar.stem.element === 'metal' ? 'gray' : 'blue'}-500">
+                    <span class="god-label mb-2">${stemTen}</span>
+                    <span class="chinese-font c-${pillar.stem.element} mb-1 drop-shadow-sm">${pillar.stem.char}</span>
+                    <span class="chinese-font c-${pillar.branch.element} mb-2 drop-shadow-sm">${pillar.branch.char}</span>
+                    <span class="god-label mb-2">${branchTen}</span>
+                    <span class="text-xs text-slate-500 mt-1 font-medium bg-slate-100 px-2 py-0.5 rounded">${pillar.branch.animal}</span>
+                </div>
+            `;
+        }
+
+        // --- MAIN HANDLER ---
+
+        document.getElementById('sajuForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const loader = document.getElementById('loader');
+            loader.style.display = 'flex';
+            
+            // Simulation Delay
+            const steps = ["양력/음력 변환 및 절기력 계산 중...", "오행의 강약 및 신살 분석 중...", "2026년 병오년 운세 데이터 매칭 중...", "최종 분석 리포트 생성 중..."];
+            const txt = document.getElementById('loadingText');
+            
+            for(let i=0; i<steps.length; i++) {
+                txt.innerText = steps[i];
+                await new Promise(r => setTimeout(r, 500));
+            }
+
+            const name = document.getElementById('username').value;
+            const dateStr = document.getElementById('birthdate').value;
+            const timeStr = document.getElementById('birthtime').value;
+            const isUnknown = document.getElementById('unknownTime').checked;
+            
+            const date = new Date(dateStr);
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            const hour = isUnknown ? 12 : parseInt(timeStr.split(':')[0]);
+
+            const pillars = getGanJi(year, month, day, hour, isUnknown);
+            const data = analyze(pillars);
+
+            // 1. Render Basics
+            document.querySelector('#resName span').innerText = name;
+            renderPillar('yearCol', pillars.year, pillars.day.stem, "년주 (초년/조상)");
+            renderPillar('monthCol', pillars.month, pillars.day.stem, "월주 (청년/부모)");
+            renderPillar('dayCol', pillars.day, pillars.day.stem, "일주 (중년/본인)");
+            renderPillar('hourCol', pillars.hour, pillars.day.stem, "시주 (말년/자식)");
+
+            // 2. Render Radar
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            if(window.myRadar) window.myRadar.destroy();
+            window.myRadar = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['목(Wood)', '화(Fire)', '토(Earth)', '금(Metal)', '수(Water)'],
+                    datasets: [{
+                        label: '오행 분포도',
+                        data: [data.counts.wood, data.counts.fire, data.counts.earth, data.counts.metal, data.counts.water],
+                        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                        borderColor: 'rgba(79, 70, 229, 1)',
+                        pointBackgroundColor: ['#27ae60', '#e74c3c', '#f39c12', '#95a5a6', '#2980b9'],
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(79, 70, 229, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    scales: { r: { beginAtZero: true, suggestedMax: 4, ticks: { display: false }, grid: { color: 'rgba(0,0,0,0.05)' } } },
+                    plugins: { legend: { display: false } },
+                    maintainAspectRatio: false
+                }
+            });
+            
+            const strongEl = Object.keys(data.counts).reduce((a, b) => data.counts[a] > data.counts[b] ? a : b);
+            const elKor = {wood:'목', fire:'화', earth:'토', metal:'금', water:'수'};
+            document.getElementById('elementSummary').innerHTML = `가장 발달한 기운은 <b class="text-indigo-600">[${elKor[strongEl]} 기운]</b>입니다.<br>이 기운이 성격과 적성에 큰 영향을 미칩니다.`;
+
+            // 3. Render Text Analysis
+            document.getElementById('ilganAnalysis').innerHTML = data.ilganDesc;
+            
+            const shinsalContainer = document.getElementById('shinsalList');
+            shinsalContainer.innerHTML = '';
+            data.shinsals.forEach(s => {
+                shinsalContainer.innerHTML += `<span class="shinsal-badge ${s.color}">${s.name}</span>`;
+            });
+            document.getElementById('shinsalDesc').innerText = data.shinsals.map(s => `• ${s.name}: ${s.desc}`).join('\n');
+
+            // 4. Render 2026 Predictions
+            const p26 = data.p2026;
+            document.getElementById('score2026').innerText = p26.score;
+            document.getElementById('total2026').innerText = p26.total;
+            
+            document.getElementById('starWealth').innerHTML = getStarHTML(p26.wealth.star);
+            document.getElementById('textWealth').innerText = p26.wealth.text;
+            
+            document.getElementById('starCareer').innerHTML = getStarHTML(p26.career.star);
+            document.getElementById('textCareer').innerText = p26.career.text;
+            
+            document.getElementById('starLove').innerHTML = getStarHTML(p26.love.star);
+            document.getElementById('textLove').innerText = p26.love.text;
+            
+            document.getElementById('starHealth').innerHTML = getStarHTML(p26.health.star);
+            document.getElementById('textHealth').innerText = p26.health.text;
+
+            loader.style.display = 'none';
+            document.getElementById('resultContainer').classList.remove('hidden');
+            
+            setTimeout(() => {
+                document.getElementById('resultContainer').scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        });
+    </script>
+</body>
+</html>
+
